@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>PRACTICA JQUERY</h1>
+    <select id="selectcursos"></select>
+    <div id="infoalumno"></div>
+    <ul id="listaalumnos"></ul>
+    <script src="js/jquery-3.7.1.js"></script>
+    <script>
+        $(document).ready(function(){
+            loadCursos();
+            $("#selectcursos").change(function(){
+                let idCurso = $(this).val();
+                $.getJSON("https://apiejemplos.azurewebsites.net/api/Alumnos/FiltrarCurso/" + idCurso, function(data){
+                    $.each(data, function(index, alumno){
+                        let fila = $("<li>", {text: alumno.nombre + " " + alumno.apellidos});
+                        let boton = $("<button>", {value: alumno.idAlumno, text: "Detalles"});
+                        fila.append(boton);
+                        $("#listaalumnos").append(fila)
+                        boton.click(function(){
+                            $.getJSON("https://apiejemplos.azurewebsites.net/api/Alumnos/FindAlumno/" + alumno.idAlumno, function(data){
+                                var html = "";
+                                html += "<h1>" + data.nombre + data.apellidos + "</h1>";
+                                html += "<h1>IdAlumno:" + data.idAlumno + "</h1>";
+                                html += "<img src='" + data.imagen + "' style=width:300px heigth:200px></img>";
+                                $("#infoalumno").html(html);
+                            })
+                        })
+                    })
+                })
+                $("#listaalumnos").empty();
+            })
+        })
+
+        function loadCursos(){
+            $.getJSON("https://apiejemplos.azurewebsites.net/api/Alumnos/Cursos", function(data){
+                console.log(data)
+                $.each(data, function(index, ano){
+                    let option = $("<option>", {value: ano, text: ano});
+                    $("#selectcursos").append(option);
+                })
+            })
+        }
+
+    </script>
+</body>
+</html>
